@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Rút Kim Cương</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #0a0022, #000);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 0;
+    }
+
+    .container {
+      width: 80%;
+      max-width: 1200px;
+      background: rgba(20, 20, 40, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+      text-align: center;
+    }
+
+    h2 {
+      margin: 15px 0;
+      font-size: 28px;
+      color: #ff3030;
+    }
+
+    .kc-hienco {
+      font-size: 32px;
+      font-weight: bold;
+      color: #00ffea;
+      text-shadow: 0 0 8px #00ffee;
+    }
+
+    .input-group {
+      margin: 20px 0;
+    }
+
+    select, input {
+      padding: 14px;
+      width: 350px;
+      border-radius: 8px;
+      border: 2px solid #444;
+      font-size: 16px;
+      outline: none;
+      background: #111;
+      color: #fff;
+    }
+
+    select:focus, input:focus {
+      border-color: #00ffea;
+      box-shadow: 0 0 8px #00ffee;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 14px 40px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      background: linear-gradient(45deg, #00c3ff, #8e2de2);
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00c3ff;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 12px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    th {
+      background: rgba(0,0,0,0.7);
+      color: #00ffea;
+      font-size: 16px;
+    }
+
+    td {
+      color: #eee;
+    }
+
+    td.success {
+      color: #00ff88;
+      font-weight: bold;
+    }
+
+    /* Popup modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: linear-gradient(135deg, #1c1c3c, #2a003f);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      width: 420px;
+      box-shadow: 0 0 25px #00c3ff, 0 0 50px #8e2de2;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal h3 {
+      margin: 0 0 20px;
+      font-size: 20px;
+    }
+    .loading {
+      border: 4px solid #444;
+      border-top: 4px solid #00ffea;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      margin: 0 auto 15px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% {transform: rotate(0deg);}
+      100% {transform: rotate(360deg);}
+    }
+    .modal button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #00c3ff;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>UID: <span style="color:#00ffea;">Admin</span></h2>
+    <h2>Số Kim Cương Hiện Có: <span class="kc-hienco" id="kc-hienco">999999</span></h2>
+
+    <div class="input-group">
+      <select id="goi">
+        <option value="90">90 Kim Cương</option>
+        <option value="230">230 Kim Cương</option>
+        <option value="465">465 Kim Cương</option>
+        <option value="950">950 Kim Cương</option>
+        <option value="custom">Tùy chỉnh</option>
+      </select>
+    </div>
+
+    <div class="input-group" id="custom-group" style="display:none;">
+      <input type="number" id="custom-kc" placeholder="Nhập số Kim Cương tùy chỉnh">
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="id-game" placeholder="ID trong Game">
+    </div>
+
+    <button onclick="rutKC()">THỰC HIỆN</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Mã Đơn</th>
+          <th>ID Nhận</th>
+          <th>Số KC</th>
+          <th>Thời Gian</th>
+          <th>Trạng Thái</th>
+        </tr>
+      </thead>
+      <tbody id="lichsu">
+        <tr><td colspan="5">Bạn Chưa Có Cuộc Giao Dịch Nào</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Popup -->
+  <div class="modal" id="modal">
+    <div class="modal-content" id="modal-content">
+      <div class="loading"></div>
+      <h3>Đang xử lý...</h3>
+    </div>
+  </div>
+
+<script>
+  let kcHienCo = 999999;
+  let donHang = 0;
+
+  document.getElementById("goi").addEventListener("change", function(){
+    if(this.value === "custom"){
+      document.getElementById("custom-group").style.display = "block";
+    } else {
+      document.getElementById("custom-group").style.display = "none";
+    }
+  });
+
+  function rutKC(){
+    let goi = document.getElementById("goi").value;
+    let soKC = goi === "custom" ? parseInt(document.getElementById("custom-kc").value) : parseInt(goi);
+    let idGame = document.getElementById("id-game").value.trim();
+    let modal = document.getElementById("modal");
+    let modalContent = document.getElementById("modal-content");
+
+    if(!idGame){
+      alert("⚠ Vui lòng nhập ID Game!");
+      return;
+    }
+    if(!soKC || soKC <= 0){
+      alert("⚠ Vui lòng nhập số Kim Cương hợp lệ!");
+      return;
+    }
+    if(soKC > kcHienCo){
+      alert("⚠ Không đủ Kim Cương!");
+      return;
+    }
+
+    modal.style.display = "flex";
+    modalContent.innerHTML = `<div class="loading"></div><h3>Đang xử lý...</h3>`;
+
+    setTimeout(() => {
+      kcHienCo -= soKC;
+      document.getElementById("kc-hienco").innerText = kcHienCo;
+
+      donHang++;
+      let thoigian = new Date().toLocaleString();
+      let lichsu = document.getElementById("lichsu");
+      if(donHang === 1){ lichsu.innerHTML = ""; }
+
+      let row = `<tr>
+        <td>#${donHang}</td>
+        <td>${idGame}</td>
+        <td>${soKC}</td>
+        <td>${thoigian}</td>
+        <td class="success">Thành công ✔</td>
+      </tr>`;
+      lichsu.innerHTML = row + lichsu.innerHTML;
+
+      modalContent.innerHTML = `
+        <h3 style="color:#0f0;">✔ Rút ${soKC} Kim Cương thành công!</h3>
+        <button onclick="dongModal()">Đóng</button>
+      `;
+    }, 2000);
+  }
+
+  function dongModal(){
+    document.getElementById("modal").style.display = "none";
+  }
+</script>
+</body>
+</html>
